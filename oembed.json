@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "type": "rich",
+  "provider_name": "Time to Reach 100 Million Users",
+  "provider_url": "https://mitav111.github.io/time-to-100m-users/",
+  "title": "Time to Reach 100 Million Users",
+  "author_name": "MiTav111",
+  "author_url": "https://github.com/MiTav111",
+  "width": 720,
+  "height": 470,
+  "cache_age": 86400,
+  "html": "<iframe src=\"https://mitav111.github.io/time-to-100m-users/\" title=\"Time to Reach 100 Million Users\" width=\"720\" height=\"470\" style=\"width: 100%; max-width: 720px; height: 470px; border: 0;\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+}
