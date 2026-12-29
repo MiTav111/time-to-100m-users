@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time to Reach 100 Million Users</title>
+  <link rel="icon" href="data:," />
+  <meta name="description" content="Animated logarithmic bar chart showing how long major technologies, social networks, and AI platforms took to reach 100 million users." />
+  <style>
+    /* =========================================================================
+       THEME VARIABLES — Edit these tokens to customize colors, type, & spacing
+       ========================================================================= */
+    :root {
+      /* Surfaces & Chrome */
+      --bg-page: transparent;
+      --bg-surface: #ffffff;
+      --bg-row-hover: #f7f8fa;
+      --bg-track: #f1f3f5;
+      --bg-button-hover: #eef0f3;
+      --border-subtle: #e5e8ec;
+      --axis-line: #cfd5dd;
+      --grid-line: rgba(15, 23, 42, 0.065);
+
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-size-title: 1.25rem;
+      --font-size-label: 0.84375rem;
+      --font-size-value: 0.8125rem;
+      --font-size-meta: 0.75rem;
+      --font-size-tick: 0.6875rem;
+
+      /* Text Colors */
+      --text-primary: #14181f;
+      --text-secondary: #3f4754;
+      --text-muted: #6c7585;
+
+      /* Category Palette (Editorial 3-Color, Colorblind-Friendly) */
+      --cat-media: #456b8c;
+      --cat-social: #d4694a;
+      --cat-ai: #1b997a;
+
+      /* Layout & Spacing */
+      --max-width: 720px;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 14px;
+      --space-lg: 22px;
+      --label-width: 128px;
+      --value-reserve: 76px;
+      --bar-height: 22px;
+      --bar-gap: 9px;
+      --radius-card: 10px;
+      --radius-bar: 3px;
+
+      /* Motion */
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 180ms ease;
+    }
+
+    /* Optional dark mode: add data-theme="dark" on <html> or ?theme=dark to URL */
+    :root[data-theme="dark"] {
+      --bg-surface: #14171c;
+      --bg-row-hover: rgba(255, 255, 255, 0.035);
+      --bg-track: rgba(255, 255, 255, 0.055);
+      --bg-button-hover: rgba(255, 255, 255, 0.08);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --axis-line: rgba(255, 255, 255, 0.22);
+      --grid-line: rgba(255, 255, 255, 0.065);
+      --text-primary: #f2f4f8;
+      --text-secondary: #cbd2dc;
+      --text-muted: #8b95a5;
+      --cat-media: #6292ba;
+      --cat-social: #e47d5e;
+      --cat-ai: #2bc09b;
+    }
+
+    /* =========================================================================
+       BASE & EMBED-SAFE RESET
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* =========================================================================
+       EDITORIAL GRAPHIC CONTAINER
+       ========================================================================= */
+    .graphic {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+      background: var(--bg-surface);
+      border-radius: var(--radius-card);
+    }
+
+    /* Header: Title, Category Legend & Replay Control */
+    .graphic-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .graphic-title-group {
+      min-width: 0;
+    }
+
+    .graphic-title {
+      margin: 0;
+      font-size: var(--font-size-title);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      margin-top: 9px;
+      list-style: none;
+      padding: 0;
+      margin-bottom: 0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--font-size-meta);
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: default;
+      user-select: none;
+      transition: opacity var(--transition-fast);
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-swatch[data-cat="media"]  { background: var(--cat-media); }
+    .legend-swatch[data-cat="social"] { background: var(--cat-social); }
+    .legend-swatch[data-cat="ai"]     { background: var(--cat-ai); }
+
+    /* Unobtrusive Replay Icon Button */
+    .replay-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color var(--transition-fast),
+                  color var(--transition-fast),
+                  border-color var(--transition-fast);
+    }
+
+    .replay-btn:hover {
+      background: var(--bg-button-hover);
+      color: var(--text-primary);
+    }
+
+    .replay-btn:focus-visible {
+      outline: 2px solid var(--cat-media);
+      outline-offset: 2px;
+      color: var(--text-primary);
+    }
+
+    .replay-btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+      transition: transform 420ms var(--ease-editorial);
+    }
+
+    .replay-btn.is-spinning svg {
+      transform: rotate(-360deg);
+    }
+
+    /* =========================================================================
+       CHART AREA & LOGARITHMIC SCALE AXIS
+       ========================================================================= */
+    .chart-stage {
+      position: relative;
+      padding-top: 2px;
+    }
+
+    /* Scale Ticks Row */
+    .axis-row {
+      display: grid;
+      grid-template-columns: var(--label-width) 1fr;
+      align-items: end;
+      column-gap: 12px;
+      padding-right: var(--value-reserve);
+      margin-bottom: 6px;
+    }
+
+    .axis-track {
+      position: relative;
+      height: 16px;
+    }
+
+    .axis-tick-label {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-50%);
+      font-size: var(--font-size-tick);
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .axis-tick-label.is-end {
+      transform: translateX(-100%);
+    }
+
+    /* Bars Container with Subtle Vertical Log Gridlines */
+    .bars-wrap {
+      position: relative;
+    }
+
+    .gridlines-layer {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--label-width) + 12px);
+      right: var(--value-reserve);
+      pointer-events: none;
+      border-left: 1px solid var(--axis-line);
+    }
+
+    .gridline {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--grid-line);
+    }
+
+    .bars-list {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--bar-gap);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    /* Individual Bar Row */
+    .bar-row {
+      display: grid;
+      grid-template-columns: var(--label-width) 1fr;
+      align-items: center;
+      column-gap: 12px;
+      padding: 2px var(--value-reserve) 2px 0;
+      border-radius: 4px;
+      transition: background-color var(--transition-fast),
+                  opacity 220ms ease;
+    }
+
+    .bar-row:hover {
+      background: var(--bg-row-hover);
+    }
+
+    /* Legend hover filtering (pure CSS via parent data attribute) */
+    .graphic[data-highlight="media"]  .bar-row:not([data-cat="media"]),
+    .graphic[data-highlight="social"] .bar-row:not([data-cat="social"]),
+    .graphic[data-highlight="ai"]     .bar-row:not([data-cat="ai"]) {
+      opacity: 0.28;
+    }
+
+    .graphic[data-highlight="media"]  .legend-item:not([data-cat="media"]),
+    .graphic[data-highlight="social"] .legend-item:not([data-cat="social"]),
+    .graphic[data-highlight="ai"]     .legend-item:not([data-cat="ai"]) {
+      opacity: 0.4;
+    }
+
+    .bar-label {
+      font-size: var(--font-size-label);
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: right;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-left: 2px;
+    }
+
+    .bar-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: var(--bar-height);
+      width: 100%;
+    }
+
+    .bar-track::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--bg-track);
+      border-radius: 0 var(--radius-bar) var(--radius-bar) 0;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .bar-fill {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      width: 0%;
+      flex: 0 0 auto;
+      border-radius: 0 var(--radius-bar) var(--radius-bar) 0;
+      will-change: width, opacity;
+      transition: opacity 420ms ease, filter var(--transition-fast);
+    }
+
+    .bar-row[data-cat="media"]  .bar-fill { background: var(--cat-media); }
+    .bar-row[data-cat="social"] .bar-fill { background: var(--cat-social); }
+    .bar-row[data-cat="ai"]     .bar-fill { background: var(--cat-ai); }
+
+    .bar-row:hover .bar-fill {
+      filter: brightness(1.06);
+    }
+
+    .bar-value {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      margin-left: 8px;
+      font-size: var(--font-size-value);
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      opacity: 0;
+      will-change: opacity;
+      transition: opacity 420ms ease;
+    }
+
+    /* Soft reset transition before loop replay */
+    .bars-list.is-resetting .bar-fill,
+    .bars-list.is-resetting .bar-value {
+      opacity: 0 !important;
+    }
+
+    /* =========================================================================
+       FOOTER NOTE
+       ========================================================================= */
+    .graphic-footer {
+      margin-top: var(--space-md);
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 16px;
+      font-size: var(--font-size-meta);
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .graphic-footer p {
+      margin: 0;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS (MOBILE & NARROW IFRAME EMBEDS)
+       ========================================================================= */
+    @media (max-width: 520px) {
+      :root {
+        --space-lg: 14px;
+        --space-md: 12px;
+        --label-width: 104px;
+        --value-reserve: 68px;
+        --font-size-title: 1.0625rem;
+        --font-size-label: 0.78125rem;
+        --font-size-value: 0.75rem;
+        --bar-height: 20px;
+        --bar-gap: 8px;
+      }
+
+      .axis-row,
+      .bar-row {
+        column-gap: 8px;
+      }
+
+      .gridlines-layer {
+        left: calc(var(--label-width) + 8px);
+      }
+
+      .axis-tick-label[data-hide-mobile="true"] {
+        display: none;
+      }
+    }
+
+    @media (max-width: 360px) {
+      :root {
+        --label-width: 92px;
+        --value-reserve: 62px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <figure class="graphic" id="chart-graphic" aria-label="Time to Reach 100 Million Users">
+    <header class="graphic-header">
+      <div class="graphic-title-group">
+        <h1 class="graphic-title">Time to Reach 100 Million Users</h1>
+        <ul class="legend" id="chart-legend" aria-label="Categories">
+          <li class="legend-item" data-cat="media">
+            <span class="legend-swatch" data-cat="media" aria-hidden="true"></span>
+            <span>Media &amp; Tech</span>
+          </li>
+          <li class="legend-item" data-cat="social">
+            <span class="legend-swatch" data-cat="social" aria-hidden="true"></span>
+            <span>Social Network</span>
+          </li>
+          <li class="legend-item" data-cat="ai">
+            <span class="legend-swatch" data-cat="ai" aria-hidden="true"></span>
+            <span>AI</span>
+          </li>
+        </ul>
+      </div>
+
+      <button
+        type="button"
+        class="replay-btn"
+        id="replay-btn"
+        title="Replay animation"
+        aria-label="Replay animation"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="chart-stage">
+      <div class="axis-row" aria-hidden="true">
+        <div></div>
+        <div class="axis-track" id="axis-track"></div>
+      </div>
+
+      <div class="bars-wrap">
+        <div class="gridlines-layer" id="gridlines-layer" aria-hidden="true"></div>
+        <ul class="bars-list" id="bars-list"></ul>
+      </div>
+    </div>
+
+    <figcaption class="graphic-footer">
+      <p>Logarithmic scale (base 10) for balanced comparison across decades and days.</p>
+      <p>Sources: ITU, UBS, Similarweb, company reports</p>
+    </figcaption>
+  </figure>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------------
+         Optional URL parameter support: ?theme=dark
+         ----------------------------------------------------------------------- */
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (_) {}
+
+      /* -----------------------------------------------------------------------
+         1. DATASET (Ordered slowest -> fastest)
+         ----------------------------------------------------------------------- */
+      var DAYS_PER_YEAR = 365.25;
+      var DAYS_PER_MONTH = DAYS_PER_YEAR / 12;
+
+      var DATA = [
+        { name: "Telephone",      category: "media",  categoryLabel: "Media & Tech",   value: 75,  decimals: 0, unitSingular: "year",  unitPlural: "years",  days: 75 * DAYS_PER_YEAR,     display: "75 years" },
+        { name: "Mobile Phone",   category: "media",  categoryLabel: "Media & Tech",   value: 16,  decimals: 0, unitSingular: "year",  unitPlural: "years",  days: 16 * DAYS_PER_YEAR,     display: "16 years" },
+        { name: "World Wide Web", category: "media",  categoryLabel: "Media & Tech",   value: 7,   decimals: 0, unitSingular: "year",  unitPlural: "years",  days: 7 * DAYS_PER_YEAR,      display: "7 years" },
+        { name: "Facebook",       category: "social", categoryLabel: "Social Network", value: 4.5, decimals: 1, unitSingular: "year",  unitPlural: "years",  days: 4.5 * DAYS_PER_YEAR,    display: "4.5 years" },
+        { name: "WhatsApp",       category: "social", categoryLabel: "Social Network", value: 3.5, decimals: 1, unitSingular: "year",  unitPlural: "years",  days: 3.5 * DAYS_PER_YEAR,    display: "3.5 years" },
+        { name: "Instagram",      category: "social", categoryLabel: "Social Network", value: 2.5, decimals: 1, unitSingular: "year",  unitPlural: "years",  days: 2.5 * DAYS_PER_YEAR,    display: "2.5 years" },
+        { name: "TikTok",         category: "social", categoryLabel: "Social Network", value: 9,   decimals: 0, unitSingular: "month", unitPlural: "months", days: 9 * DAYS_PER_MONTH,     display: "9 months" },
+        { name: "ChatGPT",        category: "ai",     categoryLabel: "AI",             value: 2,   decimals: 0, unitSingular: "month", unitPlural: "months", days: 2 * DAYS_PER_MONTH,     display: "2 months" },
+        { name: "Threads",        category: "social", categoryLabel: "Social Network", value: 5,   decimals: 0, unitSingular: "day",   unitPlural: "days",   days: 5,                      display: "5 days" }
+      ];
+
+      var SCALE_TICKS = [
+        { label: "1 wk",   days: 7,                   hideMobile: false },
+        { label: "1 mo",   days: DAYS_PER_MONTH,      hideMobile: true },
+        { label: "1 yr",   days: DAYS_PER_YEAR,       hideMobile: false },
+        { label: "10 yrs", days: 10 * DAYS_PER_YEAR,  hideMobile: true },
+        { label: "75 yrs", days: 75 * DAYS_PER_YEAR,  hideMobile: false, isEnd: true }
+      ];
+
+      /* -----------------------------------------------------------------------
+         2. LOGARITHMIC SCALE (Base 10, anchored at 1 day -> 0%, 75 yrs -> 100%)
+         ----------------------------------------------------------------------- */
+      var MAX_LOG = Math.log10(DATA[0].days);
+
+      function daysToPercent(days) {
+        if (days <= 1) return 0;
+        return Math.min(100, (Math.log10(days) / MAX_LOG) * 100);
+      }
+
+      /* -----------------------------------------------------------------------
+         3. EXACT CUBIC-BEZIER EASING SOLVER: cubic-bezier(0.22, 1, 0.36, 1)
+         ----------------------------------------------------------------------- */
+      function createCubicBezier(x1, y1, x2, y2) {
+        function sampleCurveX(t) {
+          return ((1 - 3 * x2 + 3 * x1) * t + (3 * x2 - 6 * x1)) * t * t + 3 * x1 * t;
+        }
+        function sampleCurveY(t) {
+          return ((1 - 3 * y2 + 3 * y1) * t + (3 * y2 - 6 * y1)) * t * t + 3 * y1 * t;
+        }
+        function sampleCurveDerivativeX(t) {
+          return (3 * (1 - 3 * x2 + 3 * x1) * t + 2 * (3 * x2 - 6 * x1)) * t + 3 * x1;
+        }
+        function solveCurveX(x) {
+          var t = x;
+          for (var i = 0; i < 6; i++) {
+            var err = sampleCurveX(t) - x;
+            if (Math.abs(err) < 1e-6) return t;
+            var d = sampleCurveDerivativeX(t);
+            if (Math.abs(d) < 1e-6) break;
+            t -= err / d;
+          }
+          var lo = 0, hi = 1;
+          t = x;
+          while (hi - lo > 1e-6) {
+            var mid = sampleCurveX(t);
+            if (Math.abs(mid - x) < 1e-6) return t;
+            if (x > mid) lo = t;
+            else hi = t;
+            t = 0.5 * (lo + hi);
+          }
+          return t;
+        }
+        return function (x) {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          return sampleCurveY(solveCurveX(x));
+        };
+      }
+
+      var easeBar = createCubicBezier(0.22, 1, 0.36, 1);
+
+      /* -----------------------------------------------------------------------
+         4. BUILD DOM
+         ----------------------------------------------------------------------- */
+      var graphicEl   = document.getElementById("chart-graphic");
+      var axisTrackEl = document.getElementById("axis-track");
+      var gridLayerEl = document.getElementById("gridlines-layer");
+      var barsListEl  = document.getElementById("bars-list");
+      var legendEl    = document.getElementById("chart-legend");
+      var replayBtn   = document.getElementById("replay-btn");
+
+      // Render logarithmic ticks & vertical guide lines
+      SCALE_TICKS.forEach(function (tick) {
+        var pct = daysToPercent(tick.days).toFixed(4) + "%";
+
+        var label = document.createElement("span");
+        label.className = "axis-tick-label" + (tick.isEnd ? " is-end" : "");
+        if (tick.hideMobile) label.setAttribute("data-hide-mobile", "true");
+        label.style.left = pct;
+        label.textContent = tick.label;
+        axisTrackEl.appendChild(label);
+
+        var line = document.createElement("span");
+        line.className = "gridline";
+        line.style.left = pct;
+        gridLayerEl.appendChild(line);
+      });
+
+      // Render bar rows
+      var rowHandles = DATA.map(function (item) {
+        var targetPct = daysToPercent(item.days);
+
+        var li = document.createElement("li");
+        li.className = "bar-row";
+        li.setAttribute("data-cat", item.category);
+        li.setAttribute("aria-label", item.name + ": " + item.display + " (" + item.categoryLabel + ")");
+
+        var labelEl = document.createElement("span");
+        labelEl.className = "bar-label";
+        labelEl.textContent = item.name;
+
+        var trackEl = document.createElement("div");
+        trackEl.className = "bar-track";
+
+        var fillEl = document.createElement("div");
+        fillEl.className = "bar-fill";
+
+        var valueEl = document.createElement("span");
+        valueEl.className = "bar-value";
+        valueEl.textContent = "";
+
+        trackEl.appendChild(fillEl);
+        trackEl.appendChild(valueEl);
+        li.appendChild(labelEl);
+        li.appendChild(trackEl);
+        barsListEl.appendChild(li);
+
+        return {
+          item: item,
+          targetPct: targetPct,
+          fillEl: fillEl,
+          valueEl: valueEl
+        };
+      });
+
+      // Subtle legend hover highlight
+      legendEl.addEventListener("mouseover", function (e) {
+        var item = e.target.closest(".legend-item");
+        if (item) {
+          graphicEl.setAttribute("data-highlight", item.getAttribute("data-cat"));
+        }
+      });
+
+      legendEl.addEventListener("mouseleave", function () {
+        graphicEl.removeAttribute("data-highlight");
+      });
+
+      /* -----------------------------------------------------------------------
+         5. ANIMATION ENGINE (Staggered Growth + Count-Up + 4s Hold + Soft Loop)
+         ----------------------------------------------------------------------- */
+      var STAGGER_MS   = 115;
+      var DURATION_MS  = 740;
+      var HOLD_MS      = 4000;
+      var RESET_FADE_MS = 450;
+      var RESET_GAP_MS  = 220;
+
+      var prefersReducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var rafId = null;
+      var timerId = null;
+      var runId = 0;
+      var hasStarted = false;
+      var isInView = true;
+
+      function formatValue(item, progress) {
+        if (progress >= 1) return item.display;
+        if (item.decimals > 0) {
+          var decVal = (item.value * progress).toFixed(item.decimals);
+          var unitDec = parseFloat(decVal) === 1 ? item.unitSingular : item.unitPlural;
+          return decVal + " " + unitDec;
+        }
+        var intVal = Math.round(item.value * progress);
+        var unitInt = intVal === 1 ? item.unitSingular : item.unitPlural;
+        return intVal + " " + unitInt;
+      }
+
+      function clearPending() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (timerId !== null) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      }
+
+      function resetBarsImmediate() {
+        barsListEl.classList.remove("is-resetting");
+        for (var i = 0; i < rowHandles.length; i++) {
+          var h = rowHandles[i];
+          h.fillEl.style.width = "0%";
+          h.fillEl.style.opacity = "1";
+          h.valueEl.style.opacity = "0";
+          h.valueEl.textContent = "";
+        }
+      }
+
+      function renderCompletedImmediate() {
+        barsListEl.classList.remove("is-resetting");
+        for (var i = 0; i < rowHandles.length; i++) {
+          var h = rowHandles[i];
+          h.fillEl.style.width = h.targetPct.toFixed(4) + "%";
+          h.fillEl.style.opacity = "1";
+          h.valueEl.style.opacity = "1";
+          h.valueEl.textContent = h.item.display;
+        }
+      }
+
+      function playAnimation(allowLoop) {
+        clearPending();
+        var currentRun = ++runId;
+        resetBarsImmediate();
+
+        var totalDuration = (rowHandles.length - 1) * STAGGER_MS + DURATION_MS;
+        var startTime = null;
+
+        function tick(now) {
+          if (currentRun !== runId) return;
+          if (startTime === null) startTime = now;
+          var elapsed = now - startTime;
+
+          for (var i = 0; i < rowHandles.length; i++) {
+            var h = rowHandles[i];
+            var localElapsed = elapsed - i * STAGGER_MS;
+
+            if (localElapsed <= 0) {
+              h.fillEl.style.width = "0%";
+              h.valueEl.style.opacity = "0";
+              continue;
+            }
+
+            var t = Math.min(1, localElapsed / DURATION_MS);
+            var eased = easeBar(t);
+
+            h.fillEl.style.width = (h.targetPct * eased).toFixed(4) + "%";
+            h.valueEl.style.opacity = Math.min(1, t / 0.18).toFixed(3);
+            h.valueEl.textContent = formatValue(h.item, eased);
+          }
+
+          if (elapsed < totalDuration) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            rafId = null;
+            renderCompletedImmediate();
+            if (allowLoop) {
+              scheduleLoop(currentRun);
+            }
+          }
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function scheduleLoop(expectedRun) {
+        timerId = setTimeout(function () {
+          if (expectedRun !== runId) return;
+          if (document.hidden || !isInView) {
+            // Defer replay gently until tab/viewport is visible again
+            scheduleLoop(expectedRun);
+            return;
+          }
+
+          // Soft fade-out reset
+          barsListEl.classList.add("is-resetting");
+
+          timerId = setTimeout(function () {
+            if (expectedRun !== runId) return;
+            resetBarsImmediate();
+
+            timerId = setTimeout(function () {
+              if (expectedRun !== runId) return;
+              playAnimation(true);
+            }, RESET_GAP_MS);
+          }, RESET_FADE_MS);
+        }, HOLD_MS);
+      }
+
+      function startOnce() {
+        if (hasStarted) return;
+        hasStarted = true;
+        if (prefersReducedMotion) {
+          renderCompletedImmediate();
+        } else {
+          playAnimation(true);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         6. MANUAL REPLAY BUTTON
+         ----------------------------------------------------------------------- */
+      replayBtn.addEventListener("click", function () {
+        hasStarted = true;
+        replayBtn.classList.remove("is-spinning");
+        // Force reflow to restart spin animation cleanly
+        void replayBtn.offsetWidth;
+        replayBtn.classList.add("is-spinning");
+        playAnimation(!prefersReducedMotion);
+      });
+
+      replayBtn.addEventListener("transitionend", function () {
+        replayBtn.classList.remove("is-spinning");
+      });
+
+      /* -----------------------------------------------------------------------
+         7. SMART AUTO-PLAY (IntersectionObserver + Iframe Fallback)
+         ----------------------------------------------------------------------- */
+      var isEmbeddedIframe = false;
+      try {
+        isEmbeddedIframe = window.self !== window.top;
+      } catch (_) {
+        // Cross-origin frame access throws SecurityError => definitely an iframe
+        isEmbeddedIframe = true;
+      }
+
+      if ("IntersectionObserver" in window) {
+        var observer = new IntersectionObserver(
+          function (entries) {
+            for (var i = 0; i < entries.length; i++) {
+              if (entries[i].target === graphicEl) {
+                isInView = entries[i].isIntersecting;
+                if (isInView && !hasStarted) {
+                  startOnce();
+                }
+              }
+            }
+          },
+          { threshold: 0.2 }
+        );
+        observer.observe(graphicEl);
+      }
+
+      // Automatic fallback for iframes or environments where IO doesn't fire immediately
+      if (isEmbeddedIframe || !("IntersectionObserver" in window)) {
+        setTimeout(startOnce, 120);
+      } else {
+        // Also start immediately if already visible on initial load
+        setTimeout(function () {
+          if (hasStarted) return;
+          var rect = graphicEl.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) {
+            startOnce();
+          }
+        }, 250);
+      }
+    })();
+  </script>
+</body>
+</html>
